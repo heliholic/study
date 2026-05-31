@@ -2290,17 +2290,22 @@ treated with caution.
 % =====================================================================
 
 The preceding sections derived a map from commanded thrust to blade
-pitch and packaged it as an inner control loop. This section
-complements that derivation with the yaw equation of motion for the
-airframe under a prescribed tail-rotor thrust
-\(\Tt\). Four physical effects enter the balance: the aerodynamic
-anti-torque of the main rotor, the moment of the tail-rotor thrust
-about the airframe centre of mass, the moment of inertia of the
-airframe, and the polar moment of inertia of the main rotor. The
-first three combine directly through Newton's second law for
-rotation; the fourth couples in through the main motor (with
-the help of the governor) and is the subject of
-Section~\ref{ssec:yaw_omega_coupling}.
+pitch and packaged it as an inner control loop. That loop does not act
+in a vacuum: its output, the tail thrust \(\Tt\), is what swings the
+airframe about the yaw axis. This section derives the equation of
+motion for that rotation---the \emph{plant} the loop ultimately
+controls---under a prescribed \(\Tt\).
+
+Four physical effects enter the balance: the moment of the tail-rotor
+thrust about the centre of mass, the aerodynamic anti-torque of the
+main rotor, the moment of inertia of the airframe, and the polar
+moment of inertia of the main rotor. The first three combine directly
+through Newton's second law; the fourth enters less obviously, coupled
+in through the main motor and its governor
+(Section~\ref{ssec:yaw_omega_coupling}). The end result is
+compact---a single first-order equation, a pure integrator from thrust
+to yaw rate---but the inertia that appears in it is \emph{not} the bare
+airframe inertia, and seeing why is the main object of the section.
 
 \subsection{Assumptions and Sign Conventions}\label{ssec:yaw_assumptions}
 
@@ -2346,154 +2351,159 @@ tail-rotor thrust pushes the airframe. Under this convention the
 main rotor spins in the \emph{opposite} sense, so that a positive
 tail thrust counters the main-rotor anti-torque reaction at trim.
 
-\subsection{Equations of Motion of the Two Bodies}\label{ssec:yaw_newton}
+\subsection{The Two-Body Model and Its Equations of Motion}\label{ssec:yaw_newton}
 
-Newton's second law for rotation about \(\hat z\), applied
-separately to the airframe and to the main rotor, yields two scalar
-equations. For the airframe,
+The airframe and the main rotor share the yaw axis \(\hat z\) but spin
+about it independently (Section~\ref{ssec:yaw_assumptions}, item~2).
+The quantity we want is the airframe yaw rate \(\omega\); the rotor
+enters the problem only because it is bolted to the airframe through
+the shaft, and that single mechanical tie is what makes its inertia
+matter. The tie is expressed by one kinematic relation. Because the
+shaft is rigidly mounted in the airframe, a yawing airframe carries
+the spinning rotor around with it, so the rotor's angular velocity in
+the inertial (ground) frame is its spin \emph{relative to the shaft},
+\(\Omega_M\), plus the yaw rate \(\omega\) of the shaft itself:
+\begin{empheq}[box=\fbox]{equation}
+\Omega_M^{\text{abs}} \;=\; \Omega_M \;+\; \omega.
+\label{eq:Omega_abs}
+\end{empheq}
+The distinction is the crux of the section: the governor regulates
+\(\Omega_M\)---the speed the motor's commutation feedback
+measures---and \emph{not} the absolute speed \(\Omega_M^{\text{abs}}\).
+The consequence is drawn out in Section~\ref{ssec:yaw_omega_coupling}.
+
+With the kinematics fixed, Newton's second law for rotation about
+\(\hat z\), written once for each body, supplies two scalar equations.
+For the airframe,
 \begin{equation}
 I_z\,\dot\omega \;=\; \tau_{\text{tail}} \;+\; \tau_{\text{s}\to\text{f}},
 \label{eq:yaw_frame_newton}
 \end{equation}
 where \(\tau_{\text{tail}}\) is the moment of the tail-rotor thrust
 about the centre of mass and \(\tau_{\text{s}\to\text{f}}\) is the
-torque transmitted to the airframe through the rotor shaft (motor
-mount and main bearings). For the main rotor, with absolute angular
-velocity \(\Omega_M^{\text{abs}}\) about \(\hat z\) (to be
-identified in Section~\ref{ssec:yaw_omega_coupling}),
+torque returned to the airframe through the shaft (motor mount and
+main bearings). For the main rotor, using the absolute angular
+velocity of \eqref{eq:Omega_abs},
 \begin{equation}
 I_M\,\dot\Omega_M^{\text{abs}}
    \;=\; \tau_m \;-\; Q_M,
 \label{eq:rotor_newton}
 \end{equation}
-where \(\tau_m\) is the torque applied by the motor (and gearing,
-if any) to the rotor, and \(-Q_M\) is the aerodynamic anti-torque.
-Newton's third law relates the shaft transmission to the motor
-torque,
+where \(\tau_m\) is the torque the motor (and gearing, if any) applies
+to the rotor and \(Q_M\ge 0\) is the aerodynamic anti-torque it works
+against. The two bodies are joined by Newton's third law: the rotor's
+reaction to the motor torque is felt by the airframe through the mount
+with the opposite sign,
 \begin{equation}
-\tau_{\text{s}\to\text{f}} \;=\; -\,\tau_m,
+\tau_{\text{s}\to\text{f}} \;=\; -\,\tau_m.
 \label{eq:tau_shaft_to_frame}
 \end{equation}
-the airframe feeling the motor's reaction. Equations
-\eqref{eq:yaw_frame_newton}--\eqref{eq:tau_shaft_to_frame} are the
-complete dynamical content of the section; what remains is to
-evaluate \(\tau_{\text{tail}}\), \(\Omega_M^{\text{abs}}\), and
-\(\tau_m\) in turn.
 
-\subsection{Moment of the Tail-Rotor Thrust}\label{ssec:yaw_tail}
-
-The tail rotor acts at distance \(\ell_t\) behind the centre of mass
-(the moment arm already introduced in
-Section~\ref{ssec:yaw_rate_axial}). Its thrust \(\Tt\) is directed
-perpendicular to the tail boom, in the disc plane, so its moment
-about \(\hat z\) is, with the sign convention of
-Section~\ref{ssec:yaw_assumptions},
+The remaining ingredient is the driving moment. The tail rotor acts at
+distance \(\ell_t\) behind the centre of mass (the same moment arm as
+in Section~\ref{ssec:yaw_rate_axial}); its thrust \(\Tt\) lies in the
+disc plane, perpendicular to the boom, so its moment about \(\hat z\)
+is, in the sign convention of Section~\ref{ssec:yaw_assumptions},
 \begin{empheq}[box=\fbox]{equation}
 \tau_{\text{tail}} \;=\; \Tt\,\ell_t.
 \label{eq:tau_tail}
 \end{empheq}
-This is the only torque on the yaw axis that is directly commanded:
-every other contribution in the balance is either a trim load fixed
-by the main rotor or a kinematic reaction.
+This is the only yaw-axis torque the controller commands directly;
+every other contribution is a trim load set by the main rotor or a
+kinematic reaction. Equations
+\eqref{eq:Omega_abs}--\eqref{eq:tau_tail} hold all the dynamical
+content of the section. What follows simply combines them---first for
+an ideal governor (Section~\ref{ssec:yaw_omega_coupling}), then with
+its finite bandwidth restored
+(Section~\ref{ssec:yaw_motor_dynamics}).
 
-\subsection{Yaw Equation under a Quasi-Steady Rotor}\label{ssec:yaw_constspeed}
+\subsection{The Yaw Equation and the Effective Inertia}\label{ssec:yaw_omega_coupling}
 
-Consider first the simplification in which both the rotor and the
-airframe are in steady rotation, \(\dot\Omega_M^{\text{abs}}=0\)
-and \(\dot\omega=0\). The rotor equation~\eqref{eq:rotor_newton}
-then reduces to the torque balance \(\tau_m=Q_M\), and by
-\eqref{eq:tau_shaft_to_frame} the reaction onto the airframe is
-\(\tau_{\text{s}\to\text{f}}=-Q_M\). Substituting into
-\eqref{eq:yaw_frame_newton} together with \eqref{eq:tau_tail} gives
-the elementary yaw equation
-\begin{equation}
-I_z\,\dot\omega \;=\; \Tt\,\ell_t \;-\; Q_M.
-\label{eq:yaw_constspeed}
-\end{equation}
-At trim (\(\dot\omega=0\)) this fixes the hover tail thrust at
-\begin{equation}
-\bT \;=\; \frac{Q_M}{\ell_t},
-\label{eq:Tbar_from_QM}
-\end{equation}
-the value used throughout
-Sections~\ref{sec:inverse}--\ref{sec:impl} as the trim operating
-point of the inner loop. Writing \(\Tt=\bT+\delta\Tt\), the
-perturbation dynamics about trim are
-\begin{equation}
-I_z\,\dot\omega \;=\; \ell_t\,\delta\Tt,
-\label{eq:yaw_perturbation}
-\end{equation}
-a single integrator from the inner-loop thrust over-pressure
-\(\delta\Tt\) to yaw rate \(\omega\) (and one further integration to
-heading, if needed).
-
-Equation~\eqref{eq:yaw_perturbation} is the correct yaw equation
-only insofar as \(\tau_m=Q_M\) is exact during transients. It is
-not: when the airframe yaw-accelerates, the rotor must
-yaw-accelerate with it, and \(\tau_m\) must exceed \(Q_M\) by
-whatever inertial term is needed to enforce that motion. The next
-subsection makes the correction explicit.
-
-\subsection{Inertial Coupling Through the Motor}\label{ssec:yaw_omega_coupling}
-
-The main-rotor shaft is mounted to the airframe and rotates with it
-about \(\hat z\). The rotor's angular velocity in the inertial frame
-is therefore the sum of its shaft-relative spin and the airframe's
-yaw rate,
+\paragraph{Trim.}
+In steady flight the airframe holds its heading and the rotor its
+speed, so both accelerations vanish: \(\dot\omega=0\) and
+\(\dot\Omega_M^{\text{abs}}=0\). The rotor
+equation~\eqref{eq:rotor_newton} collapses to the static balance
+\(\tau_m=Q_M\)---the motor exactly cancels the aerodynamic drag---and
+through \eqref{eq:tau_shaft_to_frame} the airframe feels \(-Q_M\) at
+the mount. The airframe equation~\eqref{eq:yaw_frame_newton} with
+\eqref{eq:tau_tail} then reduces to \(0=\bT\,\ell_t-Q_M\), fixing the
+hover tail thrust at
 \begin{empheq}[box=\fbox]{equation}
-\Omega_M^{\text{abs}} \;=\; \Omega_M \;+\; \omega.
-\label{eq:Omega_abs}
+\bT \;=\; \frac{Q_M}{\ell_t}.
+\label{eq:Tbar_from_QM}
 \end{empheq}
-The motor, with the help of the governor
-(Section~\ref{ssec:yaw_assumptions}, item~3), holds \(\Omega_M\)
-constant, not \(\Omega_M^{\text{abs}}\); the absolute rotor speed
-therefore tracks the airframe yaw rate. Differentiating
-\eqref{eq:Omega_abs} under \(\dot\Omega_M=0\),
+This is the trim operating point on which the entire inner-loop
+derivation of Sections~\ref{sec:inverse}--\ref{sec:impl} is built: in
+the steady state the tail rotor exists to cancel the main-rotor
+anti-torque, no more.
+
+\paragraph{Why the inertia exceeds the airframe's.}
+Turning to transients, one might read \eqref{eq:yaw_frame_newton}---which
+carries only \(I_z\) on its left---and conclude that the yaw
+acceleration is set by the airframe inertia alone. It is not, and the
+governor is the reason. Holding the shaft-relative speed \(\Omega_M\)
+constant means \(\dot\Omega_M=0\), so differentiating the
+constraint~\eqref{eq:Omega_abs} gives
 \begin{equation}
 \dot\Omega_M^{\text{abs}} \;=\; \dot\omega.
 \label{eq:Omega_abs_dot}
 \end{equation}
-The rotor equation~\eqref{eq:rotor_newton} then becomes
+The rotor is dragged around the yaw axis in lockstep with the
+airframe, and that costs torque. The rotor
+equation~\eqref{eq:rotor_newton} now demands that the motor deliver
 \begin{equation}
 \tau_m \;=\; Q_M \;+\; I_M\,\dot\omega,
 \label{eq:tau_m_governor}
 \end{equation}
-exposing the inertial component \(I_M\dot\omega\) that the motor
-must supply on top of the steady anti-torque \(Q_M\) whenever the
-airframe yaw-accelerates. The governor's role is to command this
-additional torque from the motor as soon as the yaw rate begins to
-change; the work itself is done by the motor's electrical input. By
-\eqref{eq:tau_shaft_to_frame} the same component reacts onto the
-airframe through the motor mount with opposite sign,
+the steady anti-torque \(Q_M\) plus an extra \(I_M\dot\omega\) to
+yaw-accelerate the rotor. By the third-law
+coupling~\eqref{eq:tau_shaft_to_frame} this whole reaction is dumped
+back onto the airframe,
 \begin{equation}
-\tau_{\text{s}\to\text{f}} \;=\; -\bigl(Q_M + I_M\,\dot\omega\bigr).
+\tau_{\text{s}\to\text{f}} \;=\; -\bigl(Q_M + I_M\,\dot\omega\bigr),
 \label{eq:tau_shaft_to_frame_full}
 \end{equation}
-Substituting into the airframe equation
-\eqref{eq:yaw_frame_newton} with \eqref{eq:tau_tail} and collecting
-the \(\dot\omega\) terms on the left,
+so the inertial term reappears in the airframe equation. Substituting
+into \eqref{eq:yaw_frame_newton} with \eqref{eq:tau_tail} and
+collecting the \(\dot\omega\) terms on the left yields the yaw
+equation of motion,
 \begin{empheq}[box=\fbox]{equation}
 (I_z + I_M)\,\dot\omega \;=\; \Tt\,\ell_t \;-\; Q_M.
 \label{eq:yaw_eom_main}
 \end{empheq}
-The effective yaw inertia is
+The inertia opposing yaw is the sum
 \begin{equation}
 I_z^{\text{eff}} \;\equiv\; I_z + I_M,
 \label{eq:Izeff}
 \end{equation}
-the sum of the airframe inertia and the rotor's polar inertia.
-Equivalently, so long as the motor (with the help of the governor)
-holds \(\Omega_M\) constant, the airframe and main rotor are
-rotationally rigid about \(\hat z\): they share the same
-\(\dot\omega\), and the tail rotor accelerates both bodies as a
-single rigid system. The same conclusion follows from
-angular-momentum bookkeeping for the combined system: the total
-angular momentum about \(\hat z\) is
-\(H_z = I_z\omega + I_M(\Omega_M+\omega)\), and its rate of change
-under the external torque \(\tau_{\text{tail}} + (-Q_M)\hat z\) (the
-only torques external to the combined system, the motor torque
-\(\tau_m\) being internal between the rotor and the airframe)
-reproduces \eqref{eq:yaw_eom_main} directly.
+not \(I_z\) alone: under an ideal governor the airframe and main rotor
+are rotationally rigid about \(\hat z\), sharing one \(\dot\omega\),
+and the tail rotor must accelerate them as a single body.
+
+The same result follows from angular momentum, without tracking the
+internal motor torque at all. The combined system carries total
+yaw-axis angular momentum
+\(H_z = I_z\,\omega + I_M(\Omega_M+\omega)\); the motor torque is
+internal and cancels, leaving the tail thrust and the anti-torque as
+the only external moments, so \(\dot H_z = \Tt\ell_t - Q_M\). With
+\(\dot\Omega_M=0\) this is exactly \eqref{eq:yaw_eom_main}.
+
+\paragraph{The plant the loop drives.}
+Splitting the thrust into its trim and perturbation parts,
+\(\Tt=\bT+\delta\Tt\), and subtracting the trim
+balance~\eqref{eq:Tbar_from_QM} cancels the constant loads and leaves
+\begin{equation}
+(I_z + I_M)\,\dot\omega \;=\; \ell_t\,\delta\Tt.
+\label{eq:yaw_perturbation}
+\end{equation}
+This is the plant the outer yaw loop sees: a single integrator from
+the inner-loop thrust over-pressure \(\delta\Tt\) to yaw rate
+\(\omega\), with open-loop gain \(\ell_t/(I_z+I_M)\) (and a further
+integration to heading, if heading is closed as well). It is exact
+only while the governor holds \(\Omega_M\) rigorously constant; the
+next subsection restores the correction a real, finite-bandwidth
+governor introduces.
 
 \subsection{Motor and Governor Dynamics}\label{ssec:yaw_motor_dynamics}
 
@@ -2568,19 +2578,20 @@ collecting the \(\dot\omega\) terms on the left,
 (I_z+I_M)\,\dot\omega \;=\; \Tt\,\ell_t \;-\; Q_M \;-\; I_M\,\dot\Omega_M.
 \label{eq:yaw_eom_with_motor}
 \end{empheq}
-The new term \(-I_M\dot\Omega_M\) is the disturbance felt on the
-yaw axis whenever the rotor speed deviates from its set point. Its
-sign cooperates with the yaw acceleration that produced it: if the
-airframe begins to yaw-accelerate faster than the motor (with the
-help of the governor) can match, so \(\tau_m\) initially
-undersupplies the inertial term \(I_M\dot\omega\), the rotor
-decelerates (\(\dot\Omega_M<0\)), the reaction onto the airframe
-through the motor mount weakens, and the rotor's lost angular
-momentum transfers to the airframe: \(-I_M\dot\Omega_M>0\) adds
-to the right-hand side of~\eqref{eq:yaw_eom_with_motor}. The yaw
-transient therefore initially overshoots the ideal-governor
-prediction~\eqref{eq:yaw_eom_main} and relaxes back toward it as
-the governor catches up. In the infinite-bandwidth limit
+The extra term \(-I_M\dot\Omega_M\) is the disturbance the yaw axis
+feels whenever the rotor speed slips from its set point, and its sign
+\emph{aids} the manoeuvre that produced it. The chain of cause and
+effect runs as follows. The airframe begins to yaw-accelerate; the
+governor, being slow, cannot instantly raise \(\tau_m\) to meet the
+full inertial demand \(I_M\dot\omega\) of \eqref{eq:tau_m_governor};
+the rotor therefore falls behind and decelerates, \(\dot\Omega_M<0\);
+a weaker motor reaction reaches the airframe through the mount; and the
+rotor's lost angular momentum is delivered to the airframe instead.
+The term \(-I_M\dot\Omega_M>0\) thus adds to the right-hand side
+of~\eqref{eq:yaw_eom_with_motor}, so the yaw rate initially
+\emph{overshoots} the ideal-governor
+prediction~\eqref{eq:yaw_eom_main} and relaxes back toward it as the
+governor recovers the lost speed. In the infinite-bandwidth limit
 (\(\omega_n\to\infty\)) the governor pins \(\dot\Omega_M=0\) and
 \eqref{eq:yaw_eom_with_motor} reduces to \eqref{eq:yaw_eom_main}.
 
