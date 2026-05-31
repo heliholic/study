@@ -2521,8 +2521,8 @@ whose torque responds to throttle and speed through its own electrical
 dynamics, and the governor, which sets the throttle to hold a commanded
 headspeed. We model each in turn and then combine them. Throughout, let
 \(\Omega_M^{\text{set}}\) be the shaft-relative speed set point, treated
-as constant, and \(e\equiv\Omega_M^{\text{set}}-\Omega_M\) the headspeed
-error.
+as constant, and \(\Omega_M^{\text{err}}\equiv\Omega_M^{\text{set}}-\Omega_M\)
+the headspeed error.
 
 \paragraph{Motor dynamics.}
 The ESC drives the motor with a pulse-width-modulated (PWM) throttle
@@ -2540,9 +2540,8 @@ V_{\text{bemf}} \;=\; \frac{\Omega_M}{K_{\mathrm{V}}},
 \label{eq:motor_bemf}
 \end{equation}
 where \(K_{\mathrm{V}}\) is the motor velocity constant, expressed here in
-\(\mathrm{(rad/s)/V}\) (so that \(\Omega_M=K_{\mathrm{V}} V_{\text{eff}}\) at no
-load); a datasheet rating in rpm/V is converted by the factor
-\(2\pi/60\). The net voltage drives the
+\(\mathrm{(rad/s)/V}\) (so that \(\Omega_M=K_{\mathrm{V}} V_{\text{eff}}\)
+at no load). The net voltage drives the
 winding current against the resistance \(R\) and inductance \(L\),
 \begin{equation}
 V_{\text{eff}} - V_{\text{bemf}} \;=\; R\,i \;+\; L\,\frac{di}{dt}.
@@ -2595,9 +2594,9 @@ droops: an increase in aerodynamic drag \(Q_M\) can be met only by a
 drop in speed, since that is what raises \(\tau_m\). The governor removes
 this steady error. It measures the headspeed, compares it with the set
 point, and drives the \emph{throttle} with a proportional--integral (PI)
-law on the error \(e\),
+law on the error \(\Omega_M^{\text{err}}\),
 \begin{equation}
-D_{\mathrm{pwm}} \;=\; K_P^{g}\,e \;+\; K_I^{g}\!\int e\,dt,
+D_{\mathrm{pwm}} \;=\; K_P^{g}\,\Omega_M^{\text{err}} \;+\; K_I^{g}\!\int \Omega_M^{\text{err}}\,dt,
 \label{eq:gov_PI}
 \end{equation}
 with \(K_P^{g},K_I^{g}>0\) the governor gains. Its output is the duty
@@ -2612,12 +2611,12 @@ speed \(\Omega_M^{\text{c}}=K_{\mathrm{V}}V_{\text{eff}}\), and hence the
 torque through the motor law \eqref{eq:motor_P}. Substituting the
 governor throttle \eqref{eq:gov_PI},
 \begin{equation}
-\tau_m \;=\; K_m K_{\mathrm{V}} V_{\text{bat}}\Bigl(K_P^{g}\,e + K_I^{g}\!\int e\,dt\Bigr)
+\tau_m \;=\; K_m K_{\mathrm{V}} V_{\text{bat}}\Bigl(K_P^{g}\,\Omega_M^{\text{err}} + K_I^{g}\!\int \Omega_M^{\text{err}}\,dt\Bigr)
        \;-\; K_m\,\Omega_M.
 \label{eq:tau_m_throttle}
 \end{equation}
 The final term is the motor's intrinsic back-EMF droop; writing
-\(\Omega_M=\Omega_M^{\text{set}}-e\) folds it into the error---adding to
+\(\Omega_M=\Omega_M^{\text{set}}-\Omega_M^{\text{err}}\) folds it into the error---adding to
 the proportional gain and leaving a constant trim bias that the
 integrator absorbs---so the motor-and-governor combination is a single PI
 law in the headspeed error,
@@ -2699,22 +2698,6 @@ prediction~\eqref{eq:yaw_eom_main} and relaxes back toward it as the
 governor recovers the lost speed. In the infinite-bandwidth limit
 (\(\omega_n\to\infty\)) the governor pins \(\dot\Omega_M=0\) and
 \eqref{eq:yaw_eom_with_motor} reduces to \eqref{eq:yaw_eom_main}.
-
-\paragraph{Time scales.}
-Practical RC main-motor governor bandwidths are slow,
-\(\omega_n\lesssim\SI{60}{\radian\per\second}\) (a few Hz, up to
-about \SI{10}{\hertz}), set by the motor-controller PI gains and
-the electrical dynamics of the ESC. The tail-rotor outer PID loop,
-by contrast, runs at the gyro update rate and typically achieves
-loop bandwidths in excess of \SI{100}{\hertz}---more than a
-decade faster than the governor. The \(-I_M\dot\Omega_M\) term
-therefore varies on a time scale at least an order of magnitude
-slower than the outer yaw loop, and the loop's own integrator
-rejects it as a low-frequency disturbance without inner-loop
-compensation. Slow drift in \(\delta Q_M\) from collective-pitch
-changes is absorbed by the governor's integrator within a few
-governor time constants and contributes nothing to
-\(\dot\Omega_M\) at steady state.
 
 \subsection{Aerodynamic Correction to the Anti-Torque}\label{ssec:yaw_drag_speed}
 
