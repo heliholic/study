@@ -2710,7 +2710,9 @@ rotational speed \(\Omega_M\) and the collective blade pitch
 \(\theta_M\). The torque has two physical sources---the \emph{profile}
 drag of the blades dragging through the air, present whenever the rotor
 turns, and the \emph{induced} drag that is the unavoidable cost of
-producing thrust. We derive each and add them.
+producing thrust. We derive each, add them, and reduce the result to a
+closed estimate \(Q_M(\Omega_M,\theta_M)\) in the two control variables
+alone.
 
 \paragraph{Profile torque.}
 A blade element at radius \(r\) sweeps the air edgewise at speed
@@ -2772,32 +2774,120 @@ inflow over the ideal,
 Q_{M,\text{ind}} \;=\; \frac{\kappa}{\Omega_M}\,\frac{T_M^{3/2}}{\sqrt{2\rho A_M}} .
 \label{eq:Qind}
 \end{empheq}
-Collective enters through the thrust: blade-element theory gives the
-main-rotor thrust coefficient
-\(C_{T,M}=(\sigma_M a/2)(\theta_M/3-\lambda/2)\), exactly as for the
-tail~\eqref{eq:CT_BEMT}, so raising \(\theta_M\) raises \(T_M\) and,
-through the \(T_M^{3/2}\) factor, the induced torque.
-
-\paragraph{Total.}
-Adding the two,
-\begin{empheq}[box=\fbox]{equation}
-Q_M \;=\; \underbrace{\frac{\sigma_M C_{d0}}{8}\,\rho A_M R_M^3\,\Omega_M^2}_{\text{profile}}
-       \;+\; \underbrace{\frac{\kappa}{\Omega_M}\,\frac{T_M^{3/2}}{\sqrt{2\rho A_M}}}_{\text{induced}} .
-\label{eq:QM_total}
-\end{empheq}
-The two pieces scale oppositely with headspeed---profile as
-\(\Omega_M^2\), induced as \(1/\Omega_M\) at fixed thrust---and oppositely
-with collective---profile flat, induced climbing as \(T_M^{3/2}\).
-Dividing through by the common scale \(\rho A_M(\Omega_M R_M)^2R_M\) and
-using \(C_{T,M}=T_M/[\rho A_M(\Omega_M R_M)^2]\) gives the dimensionless
-torque coefficient
+Collective enters \eqref{eq:Qind} only through the thrust, and to make
+the induced torque an explicit function of blade angle we express that
+thrust through blade-element theory and close the inflow. Exactly as for
+the tail~\eqref{eq:CT_BEMT}, the main-rotor thrust coefficient is
 \begin{equation}
-C_Q \;\equiv\; \frac{Q_M}{\rho A_M(\Omega_M R_M)^2 R_M}
-   \;=\; \frac{\sigma_M C_{d0}}{8} \;+\; \frac{\kappa\,C_{T,M}^{3/2}}{\sqrt2},
+C_{T,M} \;=\; \frac{\sigma_M a}{2}\!\left(\frac{\theta_M}{3}-\frac{\lambda_M}{2}\right),
+\label{eq:CTM_BEMT}
+\end{equation}
+with \(\lambda_M\) the main-rotor hover inflow ratio and \(\sigma_M\),
+\(a\) its solidity and blade lift-curve slope. In hover, momentum theory
+closes \(\lambda_M\) against pitch alone---the main-rotor counterpart of
+\eqref{eq:lambda_implicit} at \(\mu=0\)---
+\begin{equation}
+\lambda_M \;=\; \frac{\sigma_M a}{16}\!\left[
+\sqrt{1+\frac{64\,\theta_M}{3\,\sigma_M a}}\;-\;1\right],
+\label{eq:lambdaM_hover}
+\end{equation}
+so that \(C_{T,M}=2\lambda_M^2\) is a known function \(C_{T,M}(\theta_M)\)
+of blade angle. Writing the thrust dimensionally,
+\(T_M=\rho A_M(\Omega_M R_M)^2\,C_{T,M}(\theta_M)\), and substituting into
+\eqref{eq:Qind} clears the thrust in favour of speed and pitch,
+\begin{equation}
+Q_{M,\text{ind}}
+  \;=\; \frac{\kappa}{\sqrt2}\,\rho A_M R_M^3\,\Omega_M^2\,C_{T,M}(\theta_M)^{3/2}.
+\label{eq:Qind_theta}
+\end{equation}
+Headspeed has flipped from \(1/\Omega_M\) at fixed thrust to
+\(\Omega_M^2\) at fixed pitch: holding the blade angle, the thrust itself
+grows as \(\Omega_M^2\), and the induced torque follows the profile
+torque into the same square law.
+
+\paragraph{Total: \(Q_M(\Omega_M,\theta_M)\).}
+Adding the profile torque \eqref{eq:Qprof} and the induced torque
+\eqref{eq:Qind_theta}---which now carry the same
+\(\rho A_M R_M^3\,\Omega_M^2\) scale---collapses the estimate to a square
+law in headspeed whose coefficient is set entirely by blade angle,
+\begin{empheq}[box=\fbox]{equation}
+Q_M(\Omega_M,\theta_M)
+  \;=\; \rho A_M R_M^3\,\Omega_M^2\,
+        \underbrace{\left[\,\frac{\sigma_M C_{d0}}{8}
+        \;+\; \frac{\kappa}{\sqrt2}\,C_{T,M}(\theta_M)^{3/2}\,\right]}_{\displaystyle C_Q(\theta_M)} .
+\label{eq:QM_of_theta}
+\end{empheq}
+The bracket is the non-dimensional torque coefficient
+\begin{equation}
+C_Q(\theta_M) \;\equiv\; \frac{Q_M}{\rho A_M(\Omega_M R_M)^2 R_M}
+   \;=\; \frac{\sigma_M C_{d0}}{8} \;+\; \frac{\kappa}{\sqrt2}\,C_{T,M}(\theta_M)^{3/2},
 \label{eq:CQ}
 \end{equation}
-the standard profile-plus-induced decomposition of rotor torque (and,
-since \(C_P=C_Q\), of rotor power).
+the standard profile-plus-induced split of rotor torque (and, since
+\(C_P=C_Q\), of rotor power); only the second term depends on collective,
+through \(C_{T,M}(\theta_M)\). Keeping the two arguments separate,
+\begin{equation}
+Q_M \;=\; k_Q(\theta_M)\,\Omega_M^2,
+\qquad
+k_Q(\theta_M) \;=\; \rho A_M R_M^3\,C_Q(\theta_M),
+\label{eq:kQ}
+\end{equation}
+a pure quadratic in headspeed whose gain \(k_Q\) the collective slides up
+and down. The profile floor \(\sigma_M C_{d0}/8\) is the irreducible cost
+of turning the rotor; the induced term adds the price of thrust and, at
+the low disc loading of an RC main rotor (\(C_{T,M}\sim10^{-3}\)), is the
+smaller contribution in hover but the one that climbs---as
+\(C_{T,M}^{3/2}\)---under heavy collective: pull-ups, climbs, and loaded
+manoeuvres.
+
+\paragraph{Linearised form for the controller.}
+The governor and yaw loops see only small excursions about a trim point
+\((\bar\Omega_M,\bar\theta_M)\). Linearising \eqref{eq:QM_of_theta} there,
+\begin{equation}
+\delta Q_M
+  \;=\; \frac{2\bar Q_M}{\bar\Omega_M}\,\delta\Omega_M
+     \;+\; \frac{\partial Q_M}{\partial\theta_M}\,\delta\theta_M,
+\label{eq:QM_linearized}
+\end{equation}
+the speed slope \(2\bar Q_M/\bar\Omega_M\) being the square law
+\eqref{eq:kQ} differentiated, and the pitch slope following by the chain
+rule through \(C_{T,M}\),
+\begin{equation}
+\frac{\partial Q_M}{\partial\theta_M}
+  \;=\; \frac{3\kappa}{2\sqrt2}\,\rho A_M R_M^3\,\bar\Omega_M^2\,
+        C_{T,M}^{1/2}\,\frac{dC_{T,M}}{d\theta_M},
+\qquad
+\frac{dC_{T,M}}{d\theta_M}
+  \;=\; \frac{\sigma_M a}{6}\,\frac{1}{1+\sigma_M a/(16\lambda_M)},
+\label{eq:dQM_dtheta}
+\end{equation}
+the last factor being the self-consistent BEMT slope
+\eqref{eq:dCT_dtheta} carried over to the main rotor. Equation
+\eqref{eq:QM_linearized} is the \(\delta Q_M\) that drives the governor's
+closed-loop rotor-speed ODE \eqref{eq:gov_closed_loop_ode} and, through
+the trim balance \(\bT=Q_M/\ell_t\), the slow load the yaw loop must
+reject whenever the pilot moves the collective.
+
+\paragraph{Yaw-rate correction.}
+One subtlety remains in reading the speed in \eqref{eq:QM_of_theta}. The
+drag is set by the blades' edgewise speed \emph{relative to the air},
+which tracks the rotor's absolute rate
+\(\Omega_M^{\text{abs}}=\Omega_M+\omega\) of \eqref{eq:Omega_abs}, not the
+shaft-relative \(\Omega_M\) the governor holds. Under a yaw rate the
+profile and induced terms therefore scale with
+\((\Omega_M+\omega)^2\), and expanding to first order in the small ratio
+\(\omega/\Omega_M\) gives the yaw-rate correction to the anti-torque,
+\begin{equation}
+Q_M \;\approx\; k_Q(\theta_M)\,(\Omega_M+\omega)^2
+   \;\approx\; \bar Q_M\!\left(1+\frac{2\omega}{\Omega_M}\right),
+\qquad
+\Delta Q_M \;\approx\; \frac{2\bar Q_M}{\Omega_M}\,\omega.
+\label{eq:Q_M_yaw_correction}
+\end{equation}
+It shares the speed slope of \eqref{eq:QM_linearized}, since a yaw rate
+and a shaft-speed slip enter the drag the same way. In hover it
+vanishes; in a fast pirouette it is a small but real load the tail must
+trim out, sized in the worked example of Section~\ref{ssec:yaw_summary}.
 
 \subsection{Summary and Worked Example}\label{ssec:yaw_summary}
 
