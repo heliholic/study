@@ -2699,30 +2699,105 @@ governor recovers the lost speed. In the infinite-bandwidth limit
 (\(\omega_n\to\infty\)) the governor pins \(\dot\Omega_M=0\) and
 \eqref{eq:yaw_eom_with_motor} reduces to \eqref{eq:yaw_eom_main}.
 
-\subsection{Aerodynamic Correction to the Anti-Torque}\label{ssec:yaw_drag_speed}
+\subsection{Main-Rotor Drag Torque}\label{ssec:main_rotor_drag}
 
-Equation~\eqref{eq:yaw_eom_main} carries \(Q_M\) as a constant
-external load, but \(Q_M\) is in fact set by the blade tip speed
-relative to the air. At radius \(r_M\) the tip speed is
-\(\Omega_M^{\text{abs}}r_M=(\Omega_M+\omega)\,r_M\), so the
-elemental dynamic pressure scales as
-\((\Omega_M+\omega)^2\) and, at fixed blade pitch, so does the
-integrated anti-torque. Expanding to first order in
-\(\omega/\Omega_M\ll 1\),
+The yaw equation~\eqref{eq:yaw_eom_main} carries the main-rotor
+anti-torque \(Q_M\) as an external load, and the trim
+balance~\eqref{eq:Tbar_from_QM} ties the hover tail thrust to it through
+\(\bT=Q_M/\ell_t\). It is worth seeing what sets \(Q_M\) and how it moves
+with the two quantities the controller varies on the main rotor: the
+rotational speed \(\Omega_M\) and the collective blade pitch
+\(\theta_M\). The torque has two physical sources---the \emph{profile}
+drag of the blades dragging through the air, present whenever the rotor
+turns, and the \emph{induced} drag that is the unavoidable cost of
+producing thrust. We derive each and add them.
+
+\paragraph{Profile torque.}
+A blade element at radius \(r\) sweeps the air edgewise at speed
+\(\Omega_M r\); the through-disc inflow is only a few percent of this
+(the inflow ratio of Section~\ref{ssec:nondim}) and is dropped from the
+in-plane dynamic pressure. With chord \(c\) and profile drag coefficient
+\(C_{d0}\), the element feels an elemental drag force in the plane of
+rotation,
 \begin{equation}
-Q_M(\omega) \;\approx\; Q_M(0)\,\Bigl(1 \;+\; 2\,\omega/\Omega_M\Bigr).
-\label{eq:Q_M_yaw_correction}
+dD \;=\; \tfrac12\,\rho\,(\Omega_M r)^2\,c\,C_{d0}\,dr,
+\label{eq:dD_profile}
 \end{equation}
-At \(\omega=\SI{500}{\degree\per\second}\approx 8.7\)\,rad/s and a
-700-class main-rotor speed \(\Omega_M\approx 220\)\,rad/s, the
-correction is \(2\omega/\Omega_M\approx 8\%\). This is a slow
-disturbance on the trim, absorbed by the outer loop, and is not
-carried as an inner-loop feedforward term. The analogous tail-rotor
-effect---axial inflow \(\ell_t\omega\) of order the hover induced
-velocity \(\bvi\), see Section~\ref{ssec:yaw_rate_axial}---is two
-orders larger in relative magnitude and is the reason the inner
-inverse retains the explicit yaw-rate term \(K_\omega\,\omega\)
-in~\eqref{eq:impl_Vinf_composite}.
+opposing its motion. Acting at moment arm \(r\) about the shaft it
+contributes \(dQ=r\,dD\), so summing over the span and the \(N_{b,M}\)
+blades,
+\begin{equation}
+Q_{M,\text{prof}}
+  \;=\; N_{b,M}\!\int_0^{R_M}\! r\,dD
+  \;=\; \tfrac12\,\rho\,N_{b,M}\,c\,C_{d0}\,\Omega_M^2\!\int_0^{R_M}\! r^3\,dr .
+\label{eq:Qprof_integral}
+\end{equation}
+With \(\int_0^{R_M}r^3\,dr=R_M^4/4\) this is
+\begin{equation}
+Q_{M,\text{prof}}
+  \;=\; \tfrac18\,\rho\,N_{b,M}\,c\,C_{d0}\,\Omega_M^2\,R_M^4 ,
+\label{eq:Qprof_dim}
+\end{equation}
+and introducing the disc area \(A_M=\pi R_M^2\) and solidity
+\(\sigma_M=N_{b,M}c/(\pi R_M)\) (so that \(N_{b,M}c=\sigma_M\pi R_M\))
+collects it into
+\begin{empheq}[box=\fbox]{equation}
+Q_{M,\text{prof}} \;=\; \frac{\sigma_M C_{d0}}{8}\,\rho\,A_M\,R_M^3\,\Omega_M^2 .
+\label{eq:Qprof}
+\end{empheq}
+Profile torque scales as \(\Omega_M^2\) and is nearly independent of
+collective, since \(C_{d0}\) changes little with angle of attack below
+stall.
+
+\paragraph{Induced torque.}
+The induced part follows from the power the rotor pumps into the air. In
+hover the wake carries induced power \(P_i=T_M\,v_{i,M}\), with \(T_M\)
+the rotor thrust and \(v_{i,M}\) the induced velocity through the disc.
+Momentum theory---the main-rotor counterpart of the hover
+result~\eqref{eq:vh}---gives
+\begin{equation}
+v_{i,M} \;=\; \sqrt{\frac{T_M}{2\rho A_M}},
+\label{eq:viM}
+\end{equation}
+so that
+\begin{equation}
+P_i \;=\; T_M\,v_{i,M} \;=\; \frac{T_M^{3/2}}{\sqrt{2\rho A_M}} .
+\label{eq:Pi}
+\end{equation}
+Shaft power and torque are related by \(P=Q_M\Omega_M\), so this power
+must be supplied as a torque \(P_i/\Omega_M\). Folding in an empirical
+factor \(\kappa\approx1.15\) for the excess of the real, non-uniform
+inflow over the ideal,
+\begin{empheq}[box=\fbox]{equation}
+Q_{M,\text{ind}} \;=\; \frac{\kappa}{\Omega_M}\,\frac{T_M^{3/2}}{\sqrt{2\rho A_M}} .
+\label{eq:Qind}
+\end{empheq}
+Collective enters through the thrust: blade-element theory gives the
+main-rotor thrust coefficient
+\(C_{T,M}=(\sigma_M a/2)(\theta_M/3-\lambda/2)\), exactly as for the
+tail~\eqref{eq:CT_BEMT}, so raising \(\theta_M\) raises \(T_M\) and,
+through the \(T_M^{3/2}\) factor, the induced torque.
+
+\paragraph{Total.}
+Adding the two,
+\begin{empheq}[box=\fbox]{equation}
+Q_M \;=\; \underbrace{\frac{\sigma_M C_{d0}}{8}\,\rho A_M R_M^3\,\Omega_M^2}_{\text{profile}}
+       \;+\; \underbrace{\frac{\kappa}{\Omega_M}\,\frac{T_M^{3/2}}{\sqrt{2\rho A_M}}}_{\text{induced}} .
+\label{eq:QM_total}
+\end{empheq}
+The two pieces scale oppositely with headspeed---profile as
+\(\Omega_M^2\), induced as \(1/\Omega_M\) at fixed thrust---and oppositely
+with collective---profile flat, induced climbing as \(T_M^{3/2}\).
+Dividing through by the common scale \(\rho A_M(\Omega_M R_M)^2R_M\) and
+using \(C_{T,M}=T_M/[\rho A_M(\Omega_M R_M)^2]\) gives the dimensionless
+torque coefficient
+\begin{equation}
+C_Q \;\equiv\; \frac{Q_M}{\rho A_M(\Omega_M R_M)^2 R_M}
+   \;=\; \frac{\sigma_M C_{d0}}{8} \;+\; \frac{\kappa\,C_{T,M}^{3/2}}{\sqrt2},
+\label{eq:CQ}
+\end{equation}
+the standard profile-plus-induced decomposition of rotor torque (and,
+since \(C_P=C_Q\), of rotor power).
 
 \subsection{Summary and Worked Example}\label{ssec:yaw_summary}
 
