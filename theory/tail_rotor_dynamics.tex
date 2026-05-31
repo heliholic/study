@@ -2511,18 +2511,123 @@ Section~\ref{ssec:yaw_omega_coupling} took the governor as ideal,
 holding \(\Omega_M\) exactly at its set point regardless of
 disturbances. A practical governor has finite bandwidth, set by the
 closed-loop dynamics of the controller driving the motor. This
-subsection models the controller as a proportional--integral (PI)
+subsection models the motor and its governor from the throttle inward,
+shows that together they act as a single proportional--integral (PI)
 loop, derives the resulting rotor-speed dynamics under varying drag,
 and reinstates the rotor-speed transient term in the yaw equation.
 
-Let \(\Omega_M^{\text{set}}\) be the shaft-relative speed set point,
-treated as constant. A PI governor commands the motor torque as
+The headspeed regulation is built from two pieces: the electric motor,
+whose torque responds to throttle and speed through its own electrical
+dynamics, and the governor, which sets the throttle to hold a commanded
+headspeed. We model each in turn and then combine them. Throughout, let
+\(\Omega_M^{\text{set}}\) be the shaft-relative speed set point, treated
+as constant, and \(e\equiv\Omega_M^{\text{set}}-\Omega_M\) the headspeed
+error.
+
+\paragraph{Motor dynamics.}
+The ESC drives the motor with a pulse-width-modulated (PWM) throttle
+signal of duty \(D_{\mathrm{pwm}}\in[0,1]\). Averaged over a PWM period---fast compared
+with everything mechanical---this applies an effective drive voltage
+\begin{equation}
+V_{\text{eff}} \;=\; D_{\mathrm{pwm}}\,V_{\text{bat}}
+\label{eq:motor_voltage}
+\end{equation}
+across the motor windings, \(V_{\text{bat}}\) being the battery voltage.
+The spinning rotor opposes this voltage with a back-EMF proportional to
+its speed,
+\begin{equation}
+V_{\text{bemf}} \;=\; \frac{\Omega_M}{K_{\mathrm{V}}},
+\label{eq:motor_bemf}
+\end{equation}
+where \(K_{\mathrm{V}}\) is the motor velocity constant, expressed here in
+\(\mathrm{(rad/s)/V}\) (so that \(\Omega_M=K_{\mathrm{V}} V_{\text{eff}}\) at no
+load); a datasheet rating in rpm/V is converted by the factor
+\(2\pi/60\). The net voltage drives the
+winding current against the resistance \(R\) and inductance \(L\),
+\begin{equation}
+V_{\text{eff}} - V_{\text{bemf}} \;=\; R\,i \;+\; L\,\frac{di}{dt}.
+\label{eq:motor_circuit}
+\end{equation}
+The electrical time constant \(L/R\) is of order a millisecond or less,
+far shorter than the governor and yaw time scales of interest, so the
+inductive term is negligible here and the current follows its
+quasi-static value
+\begin{equation}
+i \;=\; \frac{V_{\text{eff}} - \Omega_M/K_{\mathrm{V}}}{R}
+   \;=\; \frac{D_{\mathrm{pwm}}\,V_{\text{bat}} - \Omega_M/K_{\mathrm{V}}}{R}.
+\label{eq:motor_current}
+\end{equation}
+Motor torque is proportional to current; for a permanent-magnet motor
+the torque constant equals the back-EMF constant in SI units, both equal
+to \(1/K_{\mathrm{V}}\), so
+\begin{equation}
+\tau_m \;=\; \frac{i}{K_{\mathrm{V}}}
+        \;=\; \frac{1}{R K_{\mathrm{V}}}\Bigl(D_{\mathrm{pwm}}\,V_{\text{bat}} - \frac{\Omega_M}{K_{\mathrm{V}}}\Bigr).
+\label{eq:motor_torque}
+\end{equation}
+Two features of \eqref{eq:motor_torque} matter. The throttle \(D_{\mathrm{pwm}}\) sets
+the torque directly through the drive voltage; and, at fixed throttle,
+the torque falls linearly with speed through the back-EMF term---the
+motor's intrinsic speed regulation. Collecting the speed terms, define
+the no-load speed commanded by the throttle and the motor's proportional
+gain,
+\begin{equation}
+\Omega_M^{\text{c}} \;\equiv\; K_{\mathrm{V}}\,D_{\mathrm{pwm}}\,V_{\text{bat}},
+\qquad
+K_m \;\equiv\; \frac{1}{R K_{\mathrm{V}}^{2}},
+\label{eq:motor_command}
+\end{equation}
+so that \eqref{eq:motor_torque} becomes
+\begin{equation}
+\tau_m \;=\; K_m\,\bigl(\Omega_M^{\text{c}}-\Omega_M\bigr).
+\label{eq:motor_P}
+\end{equation}
+In this form the motor is, by itself, a pure \emph{proportional} speed
+controller: the throttle commands a speed \(\Omega_M^{\text{c}}\), and
+the motor delivers a torque proportional to the shortfall of the actual
+speed below it, with gain \(K_m\). This is the implicit inner loop; the
+throttle is simply the means by which an outer controller sets its
+command \(\Omega_M^{\text{c}}\).
+
+\paragraph{The governor.}
+Left at a fixed throttle, the proportional law \eqref{eq:motor_P}
+droops: an increase in aerodynamic drag \(Q_M\) can be met only by a
+drop in speed, since that is what raises \(\tau_m\). The governor removes
+this steady error. It measures the headspeed, compares it with the set
+point, and drives the \emph{throttle} with a proportional--integral (PI)
+law on the error \(e\),
+\begin{equation}
+D_{\mathrm{pwm}} \;=\; K_P^{g}\,e \;+\; K_I^{g}\!\int e\,dt,
+\label{eq:gov_PI}
+\end{equation}
+with \(K_P^{g},K_I^{g}>0\) the governor gains. Its output is the duty
+\(D_{\mathrm{pwm}}\), not a speed; the integral term accumulates the
+steady throttle needed to hold \(\Omega_M=\Omega_M^{\text{set}}\) against
+the trim drag, which is what drives the steady-state speed error to zero.
+
+\paragraph{Combined law.}
+The throttle sets the effective voltage
+\(V_{\text{eff}}=D_{\mathrm{pwm}}V_{\text{bat}}\), hence the commanded
+speed \(\Omega_M^{\text{c}}=K_{\mathrm{V}}V_{\text{eff}}\), and hence the
+torque through the motor law \eqref{eq:motor_P}. Substituting the
+governor throttle \eqref{eq:gov_PI},
+\begin{equation}
+\tau_m \;=\; K_m K_{\mathrm{V}} V_{\text{bat}}\Bigl(K_P^{g}\,e + K_I^{g}\!\int e\,dt\Bigr)
+       \;-\; K_m\,\Omega_M.
+\label{eq:tau_m_throttle}
+\end{equation}
+The final term is the motor's intrinsic back-EMF droop; writing
+\(\Omega_M=\Omega_M^{\text{set}}-e\) folds it into the error---adding to
+the proportional gain and leaving a constant trim bias that the
+integrator absorbs---so the motor-and-governor combination is a single PI
+law in the headspeed error,
 \begin{equation}
 \tau_m \;=\; K_P\,(\Omega_M^{\text{set}}-\Omega_M)
        \;+\; K_I\!\int(\Omega_M^{\text{set}}-\Omega_M)\,dt,
 \label{eq:tau_m_PI}
 \end{equation}
-with \(K_P,\,K_I>0\) the proportional and integral gains. At trim
+with combined gains \(K_P=K_m\,(1+K_{\mathrm{V}}V_{\text{bat}}K_P^{g})\)
+and \(K_I=K_m K_{\mathrm{V}}V_{\text{bat}}K_I^{g}\), both positive. At trim
 the integral term has accumulated the steady value
 \(\bar\tau_m=\bar Q_M\) required to sustain the rotor against the
 trim drag, and the speed error vanishes
